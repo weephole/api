@@ -1,0 +1,135 @@
+# Weephole API
+
+The public read API of [Weephole](https://weephole.run) at **`https://weephole.run/v1`**: project cards with their
+Weephole score, the list of released checks, token pages and markets, badges and share images.
+
+Every route here is a `GET`, needs no key and answers JSON unless it serves an image. Errors answer
+`{ "error": { "code": "...", "message": "..." } }` with a 4xx status, for example `not_found` with 404. Times are ISO
+8601 in UTC.
+
+## Examples (no dependencies)
+
+```bash
+sh examples/curl.sh https://github.com/Uniswap/v4-core       # curl: lookup, card, latest checks, share image
+node examples/card.mjs https://github.com/Uniswap/v4-core    # Node 18+: one card as plain lines
+python3 examples/checks.py tokens                            # Python 3.8+: the latest checks of one tab
+```
+
+```
+V4 Core: Weephole score 78/100 GOOD
+  Security: 78 (30% of the score)
+  Repo history: 86 (10% of the score)
+  Builder check: 70 (10% of the score)
+  What holds it back: Activity 7 of 25 · Contract source not verified · 52 open low findings
+```
+
+## Cards
+
+| Route | Returns |
+| :--- | :--- |
+| `GET /v1/projects/lookup?input=…` | The card of a GitHub repository, a website or a contract address: `{ "slug", "project" }`, both `null` when it has no card yet |
+| `GET /v1/cards/:slug` | The project's public card (below) |
+| `GET /v1/cards/:slug/votes` | `{ "agree", "disagree", "mine" }`: how readers rated the latest read |
+| `GET /v1/badge/:slug.svg` | The README badge of a verified project: its Security score, band and scan date |
+| `GET /card/:slug/share.png` | The card's share image, 1600 x 900 PNG |
+| `GET /v1/cover/:slug.jpg` · `GET /v1/logo/:slug.png` | The project site's start page as the scanner saw it, and its icon |
+
+The badge goes in a README like this:
+
+```md
+[![Weephole score](https://weephole.run/v1/badge/<slug>.svg)](https://weephole.run/card/<slug>)
+```
+
+### A card
+
+`GET /v1/cards/v4-core` answers, shortened:
+
+```json
+{
+  "slug": "v4-core",
+  "scanId": "0fc64942-…",
+  "card": {
+    "project": "V4 Core",
+    "state": "none",
+    "scannedAt": "2026-11-30T05:24:54.781Z",
+    "scoring": "2026-11-28",
+    "overall": {
+      "score": 78,
+      "word": "GOOD",
+      "parts": [
+        { "key": "security", "score": 78, "weight": 30 },
+        { "key": "repoHistory", "score": 86, "weight": 10 },
+        { "key": "builder", "score": 70, "weight": 10 }
+      ],
+      "holdsBack": ["Activity 7 of 25", "Contract source not verified", "52 open low findings"],
+      "gate": null
+    },
+    "security": { "score": 78, "band": "MINOR", "exposure": 90, "hygiene": 66, "gaps": [ … ] },
+    "repoHistory": { "score": 86, "band": "ESTABLISHED", "createdAt": 1636050142, "gaps": [ … ] },
+    "builder": { "score": 70, "band": "ACTIVE BUILDER", "parts": { … }, "gaps": [ … ] },
+    "holders": null,
+    "counts": { "critical": 0, "high": 0, "medium": 0, "low": 52, "info": 0 },
+    "categories": [ … ],
+    "coverage": { "bps": 5385, "read": "Read 193 files and 1 contract; older history in part" },
+    "contracts": { "read": 1, "sourceVerified": 0, "control": { "key": 0, "multisig": 0, "timelock": 0, "none": 1 }, "sell": "not_tested", "chains": ["Robinhood Chain"] },
+    "flags": { "good": ["Repository 5.1 years old", … ], "bad": ["Contract source not verified", … ] }
+  },
+  "tokens": [{ "chain": "robinhood", "address": "0x…", "path": "/token/robinhood/0x…" }]
+}
+```
+
+| Field | Meaning |
+| :--- | :--- |
+| `card.overall` | The Weephole score: `score`, `word`, each part that applies with its `score` and `weight`, the items that cost the most points (`holdsBack`) and the limit that set the number, if one did (`gate`) |
+| `card.security` | Security: half `exposure` (open confirmed findings) and half `hygiene` (practices verified), its band and what it misses |
+| `card.reality` | The Reality check of the project's site, when it was read: `status`, `score`, `word`, `headline` |
+| `card.repoHistory` · `card.builder` · `card.holders` | The other parts, when they apply |
+| `card.counts` · `card.categories` | Open findings by severity, and their kinds |
+| `card.coverage` | How much of the project was read, in basis points, and in words |
+| `card.state` | `held` while the verified owner sees a live finding first, with no score shown; `none` for most cards |
+| `health` | Site health, when the site was measured: `score` with `performance`, `links`, `share` |
+| `cover` · `tokens` | The cover image path, and the token pages of the project's contracts |
+
+`word` is `STRONG` (85 and up), `GOOD` (70), `FAIR` (50), `WEAK` (30) or `LOW`, or `PARTIAL READ` when less than half
+of the project was read. `gate` is `weakest`, `critical`, `high`, `coverage`, `reality`, `holders` or `new_repo`. The
+[docs](https://github.com/weephole/docs) explain every part, weight and limit.
+
+## Lists
+
+| Route | Returns |
+| :--- | :--- |
+| `GET /v1/checks` | Released cards and finished token reads: `items` with `slug`, `project`, `group`, `href`, `score`, `word`, `security`, `parts`, `line` (what holds it back) and `scannedAt`, plus `counts` per kind |
+| `GET /v1/tokens/new` | New tokens on Robinhood Chain as they appear: name, symbol, where they launched, holders, and the score once checked |
+| `GET /v1/tokens/digest` | Today's new tokens that read GOOD or better, with a ready-made text |
+| `GET /v1/trending` | Robinhood Chain tokens by the last hour's volume, with trades, the hour's change and the Weephole score when read |
+
+`/v1/checks` takes `tab` (`latest`, `tokens`, `sites`, `repos`, `posts`, `highest`, `most`), `sort` (`latest`,
+`highest`, `lowest`, `most`), `word`, `kind` (`repo`, `site`, `contract`, `profile`), `q` (search) and `limit` (up to
+50). `/v1/tokens/new` takes `phase` (`curve`, `graduated`) and `word`. `/v1/trending` takes `read=1` (read tokens
+only), `word=good`, `rising=1` and `limit` (up to 30).
+
+## Tokens
+
+| Route | Returns |
+| :--- | :--- |
+| `GET /v1/tokens/:chain/:address` | A token page: chain, explorer link, the latest read with its state, and the project card that includes the token |
+| `GET /v1/tokens/:chain/:address/market` | The token's market from Weephole's own chain reads: price in its quote and in USD, change over 5 minutes, 1 hour and 24 hours, the last hour's volume and trades, and earlier tokens with the same name or symbol |
+
+`:chain` is `robinhood`, `base`, `ethereum` or `arbitrum`; `:address` is lowercase hex. A number that is not on record
+is `null`.
+
+## Account and service
+
+| Route | Returns |
+| :--- | :--- |
+| `GET /v1/quota` | The caller's new scans today: `{ "pro", "limit", "left", "resetsAt" }`. Free scans count per address and come back at 00:00 UTC |
+| `GET /v1/health` | `{ "ok": true, "queueDepth", "lastScanFinishedAt", "checkedAt", … }` |
+
+## Related
+
+[docs](https://github.com/weephole/docs) (how the score works) · [interfaces](https://github.com/weephole/interfaces)
+(ABIs and addresses) · [verify](https://github.com/weephole/verify) (checks the deployment and the API from your machine)
+
+## License
+
+MIT
