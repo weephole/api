@@ -2,6 +2,8 @@
 
 The public read API of [Weephole](https://weephole.run) at **`https://weephole.run/v1`**: project cards with their
 Weephole score, the list of released checks, token pages and markets, published reviews, badges and share images.
+Weephole runs on Elysium, and its token routes read Elysium, Base, Ethereum, Arbitrum, BNB Chain, HyperEVM and Robinhood
+Chain.
 
 Every route here is a `GET`, needs no key and answers JSON unless it serves an image. Errors answer
 `{ "error": { "code": "...", "message": "..." } }` with a 4xx status, for example `not_found` with 404. Times are ISO
@@ -115,8 +117,8 @@ only), `word=good`, `rising=1` and `limit` (up to 30).
 | `GET /v1/tokens/:chain/:address` | A token page: chain, explorer link, the latest read with its state, and the project card that includes the token |
 | `GET /v1/tokens/:chain/:address/market` | The token's market from Weephole's own chain reads: price in its quote and in USD, change over 5 minutes, 1 hour and 24 hours, the last hour's volume and trades, and earlier tokens with the same name or symbol |
 
-`:chain` is `robinhood`, `elysium`, `base`, `ethereum`, `arbitrum`, `bsc` or `hyperevm`; `:address` is lowercase hex. A number that is not on record
-is `null`.
+`:chain` is `elysium`, `base`, `ethereum`, `arbitrum`, `bsc`, `hyperevm` or `robinhood`; `:address` is lowercase hex. A
+number that is not on record is `null`.
 
 ## Reviews · Coming soon
 
