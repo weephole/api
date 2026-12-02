@@ -1,7 +1,7 @@
 # Weephole API
 
 The public read API of [Weephole](https://weephole.run) at **`https://weephole.run/v1`**: project cards with their
-Weephole score, the list of released checks, token pages and markets, badges and share images.
+Weephole score, the list of released checks, token pages and markets, published reviews, badges and share images.
 
 Every route here is a `GET`, needs no key and answers JSON unless it serves an image. Errors answer
 `{ "error": { "code": "...", "message": "..." } }` with a 4xx status, for example `not_found` with 404. Times are ISO
@@ -115,8 +115,42 @@ only), `word=good`, `rising=1` and `limit` (up to 30).
 | `GET /v1/tokens/:chain/:address` | A token page: chain, explorer link, the latest read with its state, and the project card that includes the token |
 | `GET /v1/tokens/:chain/:address/market` | The token's market from Weephole's own chain reads: price in its quote and in USD, change over 5 minutes, 1 hour and 24 hours, the last hour's volume and trades, and earlier tokens with the same name or symbol |
 
-`:chain` is `robinhood`, `base`, `ethereum` or `arbitrum`; `:address` is lowercase hex. A number that is not on record
+`:chain` is `robinhood`, `base`, `ethereum`, `arbitrum`, `bsc` or `hyperevm`; `:address` is lowercase hex. A number that is not on record
 is `null`.
+
+## Reviews · Coming soon
+
+A project's verified owner can publish a Token, Project or Protocol Review (see
+[Reviews](https://github.com/weephole/docs/blob/main/reviews.md)). A published review is public:
+
+| Route | Returns |
+| :--- | :--- |
+| `GET /v1/reviews/:id/public` | The published review (below) |
+| `GET /v1/badge/review/:id.svg` | Its README badge: the package and the date of the latest read |
+
+`:id` is the id at the end of the review page's address, `https://weephole.run/review/<id>`. A review that is not
+published answers `not_found` with 404. The badge goes in a README like this:
+
+```md
+[![Weephole Review](https://weephole.run/v1/badge/review/<id>.svg)](https://weephole.run/review/<id>)
+```
+
+### A review
+
+| Field | Meaning |
+| :--- | :--- |
+| `id` · `slug` · `project` | The review's id, and the project with the slug of its card |
+| `package` | `key` (`token`, `project` or `protocol`) and `name` (`Token Review`, `Project Review` or `Protocol Review`) |
+| `parts` | What the package reads: `contracts`, and for Project and Protocol Review also `repo` and `site` |
+| `firstReadAt` · `latestReadAt` · `reads` | When the first and the latest read finished, and how many reads finished |
+| `result` | The latest read: `score` (Security), `band`, `overall` (the Weephole score), `counts` (open findings by severity) and `coverage` (how much was read, in words). `null` while the latest read is held for its owner |
+| `fixed` | Findings of the first read that the latest read no longer finds, by severity |
+| `contracts` | Each contract read: `address`, `chainName`, `name`, `verified`, `nsloc`, `analysers`, `control` (`key`, `multisig`, `timelock`, `contract` or `none`), `proxy` with its admin, `sell` (the sell on a fork, for a token), `findings` by severity, `source` (where the verified source was found, the compiler and a digest of the files) and `sameAsOrder` (whether the latest read read the source the order fixed) |
+| `practices` | Each practice read, with its `part`, its `text` and whether it is `met` |
+| `attestation` | The latest read's record in `WeepholeRegistry` on Robinhood Chain: `chainId`, `id`, `tx` and an `explorer` link, or `null` |
+| `scope` | What the order fixed: the contracts with their code hash, implementation and source, the repository and `repoCommit`, the site and the nSLOC |
+| `breakdown` | The scope file by file: the files counted, by folder with their nSLOC, and every file left out with `why` (`library`, `test`, `mock`, `script` or `generated`) |
+| `commits` | The repository commit each read read, with when it finished |
 
 ## Account and service
 
