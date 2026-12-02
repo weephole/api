@@ -73,10 +73,10 @@ The badge goes in a README like this:
     "counts": { "critical": 0, "high": 0, "medium": 0, "low": 52, "info": 0 },
     "categories": [ … ],
     "coverage": { "bps": 5385, "read": "Read 193 files and 1 contract; older history in part" },
-    "contracts": { "read": 1, "sourceVerified": 0, "control": { "key": 0, "multisig": 0, "timelock": 0, "none": 1 }, "sell": "not_tested", "chains": ["Robinhood Chain"] },
+    "contracts": { "read": 1, "sourceVerified": 0, "control": { "key": 0, "multisig": 0, "timelock": 0, "none": 1 }, "sell": "not_tested", "chains": ["Elysium"] },
     "flags": { "good": ["Repository 5.1 years old", … ], "bad": ["Contract source not verified", … ] }
   },
-  "tokens": [{ "chain": "robinhood", "address": "0x…", "path": "/token/robinhood/0x…" }]
+  "tokens": [{ "chain": "elysium", "address": "0x…", "path": "/token/elysium/0x…" }]
 }
 ```
 
@@ -101,21 +101,16 @@ of the project was read. `gate` is `weakest`, `critical`, `high`, `coverage`, `r
 | Route | Returns |
 | :--- | :--- |
 | `GET /v1/checks` | Released cards and finished token reads: `items` with `slug`, `project`, `group`, `href`, `score`, `word`, `security`, `parts`, `line` (what holds it back) and `scannedAt`, plus `counts` per kind |
-| `GET /v1/tokens/new` | New tokens on Robinhood Chain as they appear: name, symbol, where they launched, holders, and the score once checked |
-| `GET /v1/tokens/digest` | Today's new tokens that read GOOD or better, with a ready-made text |
-| `GET /v1/trending` | Robinhood Chain tokens by the last hour's volume, with trades, the hour's change and the Weephole score when read |
 
 `/v1/checks` takes `tab` (`latest`, `tokens`, `sites`, `repos`, `posts`, `highest`, `most`), `sort` (`latest`,
 `highest`, `lowest`, `most`), `word`, `kind` (`repo`, `site`, `contract`, `profile`), `q` (search) and `limit` (up to
-50). `/v1/tokens/new` takes `phase` (`curve`, `graduated`) and `word`. `/v1/trending` takes `read=1` (read tokens
-only), `word=good`, `rising=1` and `limit` (up to 30).
+50).
 
 ## Tokens
 
 | Route | Returns |
 | :--- | :--- |
 | `GET /v1/tokens/:chain/:address` | A token page: chain, explorer link, the latest read with its state, and the project card that includes the token |
-| `GET /v1/tokens/:chain/:address/market` | The token's market from Weephole's own chain reads: price in its quote and in USD, change over 5 minutes, 1 hour and 24 hours, the last hour's volume and trades, and earlier tokens with the same name or symbol |
 
 `:chain` is `elysium`, `base`, `ethereum`, `arbitrum`, `bsc`, `hyperevm` or `robinhood`; `:address` is lowercase hex. A
 number that is not on record is `null`.
@@ -149,7 +144,7 @@ published answers `not_found` with 404. The badge goes in a README like this:
 | `fixed` | Findings of the first read that the latest read no longer finds, by severity |
 | `contracts` | Each contract read: `address`, `chainName`, `name`, `verified`, `nsloc`, `analysers`, `control` (`key`, `multisig`, `timelock`, `contract` or `none`), `proxy` with its admin, `sell` (the sell on a fork, for a token), `findings` by severity, `source` (where the verified source was found, the compiler and a digest of the files) and `sameAsOrder` (whether the latest read read the source the order fixed) |
 | `practices` | Each practice read, with its `part`, its `text` and whether it is `met` |
-| `attestation` | The latest read's record in `WeepholeRegistry` on Robinhood Chain: `chainId`, `id`, `tx` and an `explorer` link, or `null` |
+| `attestation` | The latest read's record in `WeepholeRegistry`: `chainId` (99901 on Elysium; 4663 for a record written on Robinhood Chain before records moved), `id`, `tx` and an `explorer` link on that chain, or `null` |
 | `scope` | What the order fixed: the contracts with their code hash, implementation and source, the repository and `repoCommit`, the site and the nSLOC |
 | `breakdown` | The scope file by file: the files counted, by folder with their nSLOC, and every file left out with `why` (`library`, `test`, `mock`, `script` or `generated`) |
 | `commits` | The repository commit each read read, with when it finished |
