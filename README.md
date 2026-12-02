@@ -101,16 +101,22 @@ of the project was read. `gate` is `weakest`, `critical`, `high`, `coverage`, `r
 | Route | Returns |
 | :--- | :--- |
 | `GET /v1/checks` | Released cards and finished token reads: `items` with `slug`, `project`, `group`, `href`, `score`, `word`, `security`, `parts`, `line` (what holds it back) and `scannedAt`, plus `counts` per kind |
+| `GET /v1/tokens/new` | New tokens as their first pool opens, newest first: `chains` (the chains followed, Elysium first) and `items` with `token`, `chain`, `chainId`, `name`, `symbol`, `source` (`v2`, `v3` or `v4` for a Uniswap pair or pool), `holders` and, once checked, `score` and `word`, plus the feed's `health` |
+| `GET /v1/tokens/digest` | Today's new tokens that read GOOD or better, with a ready-made text |
+| `GET /v1/trending` | Tokens by the last hour's dollar volume on the chains in `chains` (Elysium first): `items` with `chain`, `address`, `href`, `volumeUsd1h`, `trades1h`, `change1h`, `word` (`RISING`, `STEADY`, `FALLING`) and `check` (the Weephole score and word, when read) |
 
 `/v1/checks` takes `tab` (`latest`, `tokens`, `sites`, `repos`, `posts`, `highest`, `most`), `sort` (`latest`,
 `highest`, `lowest`, `most`), `word`, `kind` (`repo`, `site`, `contract`, `profile`), `q` (search) and `limit` (up to
-50).
+50). `/v1/tokens/new` takes `word`. `/v1/trending` takes `read=1` (read tokens only), `word=good`, `rising=1` and
+`limit` (up to 30). Volumes are sums over the swaps Weephole reads itself; prices in HYPE use the HYPE/USD price of
+`WeepholeFeed`.
 
 ## Tokens
 
 | Route | Returns |
 | :--- | :--- |
 | `GET /v1/tokens/:chain/:address` | A token page: chain, explorer link, the latest read with its state, and the project card that includes the token |
+| `GET /v1/tokens/:chain/:address/market` | The token's market from Weephole's own reads of its chain's swaps: price in its quote and in USD, change over 5 minutes, 1 hour and 24 hours, the last hour's volume and trades |
 
 `:chain` is `elysium`, `base`, `ethereum`, `arbitrum`, `bsc`, `hyperevm` or `robinhood`; `:address` is lowercase hex. A
 number that is not on record is `null`.
