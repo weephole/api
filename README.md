@@ -115,7 +115,7 @@ only), `word=good`, `rising=1` and `limit` (up to 30).
 | `GET /v1/tokens/:chain/:address` | A token page: chain, explorer link, the latest read with its state, and the project card that includes the token |
 | `GET /v1/tokens/:chain/:address/market` | The token's market from Weephole's own chain reads: price in its quote and in USD, change over 5 minutes, 1 hour and 24 hours, the last hour's volume and trades, and earlier tokens with the same name or symbol |
 
-`:chain` is `robinhood`, `base`, `ethereum`, `arbitrum`, `bsc` or `hyperevm`; `:address` is lowercase hex. A number that is not on record
+`:chain` is `robinhood`, `elysium`, `base`, `ethereum`, `arbitrum`, `bsc` or `hyperevm`; `:address` is lowercase hex. A number that is not on record
 is `null`.
 
 ## Reviews · Coming soon
