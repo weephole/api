@@ -73,10 +73,10 @@ The badge goes in a README like this:
     "counts": { "critical": 0, "high": 0, "medium": 0, "low": 52, "info": 0 },
     "categories": [ … ],
     "coverage": { "bps": 5385, "read": "Read 193 files and 1 contract; older history in part" },
-    "contracts": { "read": 1, "sourceVerified": 0, "control": { "key": 0, "multisig": 0, "timelock": 0, "none": 1 }, "sell": "not_tested", "chains": ["Elysium"] },
+    "contracts": { "read": 1, "sourceVerified": 0, "control": { "key": 0, "multisig": 0, "timelock": 0, "none": 1 }, "sell": "not_tested", "chains": ["Robinhood Chain"] },
     "flags": { "good": ["Repository 5.1 years old", … ], "bad": ["Contract source not verified", … ] }
   },
-  "tokens": [{ "chain": "elysium", "address": "0x…", "path": "/token/elysium/0x…" }]
+  "tokens": [{ "chain": "robinhood", "address": "0x…", "path": "/token/robinhood/0x…" }]
 }
 ```
 
@@ -118,7 +118,7 @@ of the project was read. `gate` is `weakest`, `critical`, `high`, `coverage`, `r
 | `GET /v1/tokens/:chain/:address` | A token page: chain, explorer link, the latest read with its state, and the project card that includes the token |
 | `GET /v1/tokens/:chain/:address/market` | The token's market from Weephole's own reads of its chain's swaps: price in its quote and in USD, change over 5 minutes, 1 hour and 24 hours, the last hour's volume and trades |
 
-`:chain` is `elysium`, `base`, `ethereum`, `arbitrum`, `bsc`, `hyperevm` or `robinhood`; `:address` is lowercase hex. A
+`:chain` is `robinhood`, `elysium`, `base`, `ethereum`, `arbitrum`, `bsc` or `hyperevm`; `:address` is lowercase hex. A
 number that is not on record is `null`.
 
 ## Reviews · Coming soon
