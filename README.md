@@ -2,8 +2,8 @@
 
 The public read API of [Weephole](https://weephole.run) at **`https://weephole.run/v1`**: project cards with their
 Weephole score, the list of released checks, token pages and markets, published reviews, badges and share images.
-Weephole runs on Elysium, and its token routes read Elysium, Base, Ethereum, Arbitrum, BNB Chain, HyperEVM and Robinhood
-Chain.
+Weephole runs on Robinhood Chain, and its token routes read Robinhood Chain, Elysium, Base, Ethereum, Arbitrum, BNB Chain
+and HyperEVM.
 
 Every route here is a `GET`, needs no key and answers JSON unless it serves an image. Errors answer
 `{ "error": { "code": "...", "message": "..." } }` with a 4xx status, for example `not_found` with 404. Times are ISO
@@ -101,9 +101,9 @@ of the project was read. `gate` is `weakest`, `critical`, `high`, `coverage`, `r
 | Route | Returns |
 | :--- | :--- |
 | `GET /v1/checks` | Released cards and finished token reads: `items` with `slug`, `project`, `group`, `href`, `score`, `word`, `security`, `parts`, `line` (what holds it back) and `scannedAt`, plus `counts` per kind |
-| `GET /v1/tokens/new` | New tokens as their first pool opens, newest first: `chains` (the chains followed, Elysium first) and `items` with `token`, `chain`, `chainId`, `name`, `symbol`, `source` (`v2`, `v3` or `v4` for a Uniswap pair or pool), `holders` and, once checked, `score` and `word`, plus the feed's `health` |
+| `GET /v1/tokens/new` | New tokens as their first pool opens, newest first: `chains` (the chains followed, Robinhood Chain first) and `items` with `token`, `chain`, `chainId`, `name`, `symbol`, `source` (`v2`, `v3` or `v4` for a Uniswap pair or pool), `holders` and, once checked, `score` and `word`, plus the feed's `health` |
 | `GET /v1/tokens/digest` | Today's new tokens that read GOOD or better, with a ready-made text |
-| `GET /v1/trending` | Tokens by the last hour's dollar volume on the chains in `chains` (Elysium first): `items` with `chain`, `address`, `href`, `volumeUsd1h`, `trades1h`, `change1h`, `word` (`RISING`, `STEADY`, `FALLING`) and `check` (the Weephole score and word, when read) |
+| `GET /v1/trending` | Tokens by the last hour's dollar volume on the chains in `chains` (Robinhood Chain first): `items` with `chain`, `address`, `href`, `volumeUsd1h`, `trades1h`, `change1h`, `word` (`RISING`, `STEADY`, `FALLING`) and `check` (the Weephole score and word, when read) |
 
 `/v1/checks` takes `tab` (`latest`, `tokens`, `sites`, `repos`, `posts`, `highest`, `most`), `sort` (`latest`,
 `highest`, `lowest`, `most`), `word`, `kind` (`repo`, `site`, `contract`, `profile`), `q` (search) and `limit` (up to
@@ -150,7 +150,7 @@ published answers `not_found` with 404. The badge goes in a README like this:
 | `fixed` | Findings of the first read that the latest read no longer finds, by severity |
 | `contracts` | Each contract read: `address`, `chainName`, `name`, `verified`, `nsloc`, `analysers`, `control` (`key`, `multisig`, `timelock`, `contract` or `none`), `proxy` with its admin, `sell` (the sell on a fork, for a token), `findings` by severity, `source` (where the verified source was found, the compiler and a digest of the files) and `sameAsOrder` (whether the latest read read the source the order fixed) |
 | `practices` | Each practice read, with its `part`, its `text` and whether it is `met` |
-| `attestation` | The latest read's record in `WeepholeRegistry`: `chainId` (99901 on Elysium; 4663 for a record written on Robinhood Chain before records moved), `id`, `tx` and an `explorer` link on that chain, or `null` |
+| `attestation` | The latest read's record in `WeepholeRegistry`: `chainId` (4663, Robinhood Chain), `id`, `tx` and an `explorer` link on that chain, or `null` |
 | `scope` | What the order fixed: the contracts with their code hash, implementation and source, the repository and `repoCommit`, the site and the nSLOC |
 | `breakdown` | The scope file by file: the files counted, by folder with their nSLOC, and every file left out with `why` (`library`, `test`, `mock`, `script` or `generated`) |
 | `commits` | The repository commit each read read, with when it finished |
