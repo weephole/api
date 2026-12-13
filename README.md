@@ -121,7 +121,7 @@ of the project was read. `gate` is `weakest`, `critical`, `high`, `coverage`, `r
 `:chain` is `robinhood`, `elysium`, `base`, `ethereum`, `arbitrum`, `bsc` or `hyperevm`; `:address` is lowercase hex. A
 number that is not on record is `null`.
 
-## Reviews · Coming soon
+## Reviews
 
 A project's verified owner can publish a Token, Project or Protocol Review (see
 [Reviews](https://github.com/weephole/docs/blob/main/reviews.md)). A published review is public:
