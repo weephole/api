@@ -118,7 +118,8 @@ of the project was read. `gate` is `weakest`, `critical`, `high`, `coverage`, `r
 | `GET /v1/tokens/:chain/:address` | A token page: chain, explorer link, the latest read with its state (the sell on a fork with each owner power proven on it, and the score of the project the token belongs to), and the project card that includes the token |
 | `GET /v1/tokens/:chain/:address/market` | The token's market from Weephole's own reads of its chain's swaps: price in its quote and in USD, change over 5 minutes, 1 hour and 24 hours, the last hour's volume and trades |
 
-`:chain` is `robinhood`, `elysium`, `base`, `ethereum`, `arbitrum`, `bsc` or `hyperevm`; `:address` is lowercase hex. A
+`:chain` is `robinhood`, `elysium`, `base`, `ethereum`, `arbitrum`, `bsc`, `hyperevm` or `solana`; `:address` is lowercase
+hex, or for `solana` a base58 mint or program address as written. A
 number that is not on record is `null`.
 
 ## Reviews
