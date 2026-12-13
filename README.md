@@ -161,6 +161,12 @@ published answers `not_found` with 404. The badge goes in a README like this:
 | :--- | :--- |
 | `GET /v1/quota` | The caller's new scans today: `{ "pro", "limit", "left", "resetsAt" }`. Free scans count per address and come back at 00:00 UTC |
 | `GET /v1/health` | `{ "ok": true, "queueDepth", "lastScanFinishedAt", "checkedAt", … }` |
+| `GET /v1/burns/quote` | What a burn of the Weephole coin is worth now: `{ "chainId", "coin", "dead", "decimals", "usdPerCoin", "pro": { "usd", "amount", "days" }, "tolerance", "block" }` |
+| `POST /v1/burns` | Signed in: `{ "tx", "use": "pro" }` counts a burn from your wallet as Pro time, and answers `{ "tx", "use", "usd", "days", "proUntil" }` |
+| `GET /v1/promo` | The launch offer: `{ "open", "usd", "days", "chainId", "to", "amountWei", "taken" }`, `amountWei` being `usd` in ETH now |
+| `POST /v1/promo` | Signed in: `{ "tx" }` counts an ETH payment from your wallet to `to`, and answers `{ "tx", "usd", "days", "proUntil" }` |
+
+A burn and a payment are valued at the block they were mined in, and each transaction counts once.
 
 ## Related
 
