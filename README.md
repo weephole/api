@@ -91,6 +91,7 @@ The badge goes in a README like this:
 | `card.state` | `held` while the verified owner sees a live finding first, with no score shown; `none` for most cards |
 | `health` | Site health, when the site was measured: `score` with `performance`, `links`, `share` |
 | `cover` · `tokens` | The cover image path, and the token pages of the project's contracts |
+| `releaseLock` | When the verified owner registered the site's release: `state` (`match` or `changed`), `lockedAt`, and `since` for a change |
 
 `word` is `STRONG` (85 and up), `GOOD` (70), `FAIR` (50), `WEAK` (30) or `LOW`, or `PARTIAL READ` when less than half
 of the project was read. `gate` is `weakest`, `critical`, `high`, `coverage`, `reality`, `holders` or `new_repo`. The
